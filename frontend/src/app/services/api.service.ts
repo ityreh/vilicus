@@ -6,7 +6,8 @@ import {
   UpdateTransactionCategoryRequest, BulkRecategorizeRequest, BulkRecategorizeResponse,
   ImportPreviewDto, ImportResultDto, DashboardDto, AnalyticsDto, Category,
   LoginRequest, MemberDto, SetupStatus, SetupRequest, InviteInfo, InviteCreated,
-  InviteAcceptRequest, ResetPasswordResponse
+  InviteAcceptRequest, ResetPasswordResponse, BudgetStatus, BillDto, BillCandidate, TrackBillRequest,
+  GoalDto, GoalRequest, DebtDto, DebtRequest, NetWorthDto
 } from '../models';
 
 @Injectable({
@@ -141,6 +142,65 @@ export class ApiService {
       `${this.apiUrl}/finance/accounts/${accountId}/import/confirm`, { importId });
   }
 
+  // ==================== Budgets & bills ====================
+  getBudgets(month: string): Observable<BudgetStatus[]> {
+    return this.http.get<BudgetStatus[]>(`${this.apiUrl}/finance/budgets`, { params: { month } });
+  }
+
+  setBudget(categoryId: number, month: string, limitAmount: number): Observable<BudgetStatus> {
+    return this.http.put<BudgetStatus>(`${this.apiUrl}/finance/budgets/${categoryId}`,
+      { limitAmount }, { params: { month } });
+  }
+
+  deleteBudget(categoryId: number, month: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/finance/budgets/${categoryId}`, { params: { month } });
+  }
+
+  getBills(): Observable<BillDto[]> {
+    return this.http.get<BillDto[]>(`${this.apiUrl}/finance/bills`);
+  }
+
+  getBillCandidates(): Observable<BillCandidate[]> {
+    return this.http.get<BillCandidate[]>(`${this.apiUrl}/finance/bills/candidates`);
+  }
+
+  trackBill(request: TrackBillRequest): Observable<BillDto> {
+    return this.http.post<BillDto>(`${this.apiUrl}/finance/bills`, request);
+  }
+
+  archiveBill(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/finance/bills/${id}`);
+  }
+
+  // ==================== Planning ====================
+  getGoals(): Observable<GoalDto[]> {
+    return this.http.get<GoalDto[]>(`${this.apiUrl}/finance/goals`);
+  }
+
+  createGoal(request: GoalRequest): Observable<GoalDto> {
+    return this.http.post<GoalDto>(`${this.apiUrl}/finance/goals`, request);
+  }
+
+  archiveGoal(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/finance/goals/${id}`);
+  }
+
+  getDebts(): Observable<DebtDto[]> {
+    return this.http.get<DebtDto[]>(`${this.apiUrl}/finance/debts`);
+  }
+
+  createDebt(request: DebtRequest): Observable<DebtDto> {
+    return this.http.post<DebtDto>(`${this.apiUrl}/finance/debts`, request);
+  }
+
+  archiveDebt(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/finance/debts/${id}`);
+  }
+
+  getNetWorth(): Observable<NetWorthDto> {
+    return this.http.get<NetWorthDto>(`${this.apiUrl}/finance/net-worth`);
+  }
+
   // ==================== Dashboard ====================
   getDashboard(dateRange?: string): Observable<DashboardDto> {
     const params = dateRange ? new HttpParams().set('dateRange', dateRange) : undefined;
@@ -172,11 +232,11 @@ export class ApiService {
 
   // ==================== Categories ====================
   getCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(`${this.apiUrl}/categories`);
+    return this.http.get<Category[]>(`${this.apiUrl}/finance/categories`);
   }
 
   createCategory(name: string): Observable<Category> {
-    return this.http.post<Category>(`${this.apiUrl}/categories`, { name });
+    return this.http.post<Category>(`${this.apiUrl}/finance/categories`, { name });
   }
 
   deleteCategory(id: number): Observable<void> {

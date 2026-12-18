@@ -272,4 +272,34 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
      */
     @Query("SELECT t FROM Transaction t WHERE t.accountId = :accountId ORDER BY t.txDate DESC LIMIT 1")
     Optional<Transaction> findLatestTransaction(@Param("accountId") Long accountId);
+
+    @Query("""
+            SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t
+            WHERE t.accountId IN :accountIds AND t.categoryId = :categoryId
+              AND t.direction = 'DEBIT' AND t.txDate BETWEEN :from AND :to
+            """)
+    java.math.BigDecimal sumDebitsByAccountsAndCategory(@Param("accountIds") java.util.Collection<Long> accountIds,
+                                                       @Param("categoryId") Long categoryId,
+                                                       @Param("from") java.time.LocalDate from,
+                                                       @Param("to") java.time.LocalDate to);
+
+    @Query("SELECT t FROM Transaction t WHERE t.direction = 'DEBIT' AND t.accountId IN :accountIds ORDER BY t.txDate")
+    List<Transaction> findDebitsByAccountIds(@Param("accountIds") java.util.Collection<Long> accountIds);
+
+    @Query("""
+            SELECT t FROM Transaction t
+            WHERE t.direction = 'DEBIT' AND t.accountId IN :accountIds
+              AND t.txDate BETWEEN :from AND :to
+            """)
+    List<Transaction> findDebitsByAccountIdsInWindow(@Param("accountIds") java.util.Collection<Long> accountIds,
+                                                    @Param("from") java.time.LocalDate from,
+                                                    @Param("to") java.time.LocalDate to);
+
+    @Query("""
+            SELECT COALESCE(SUM(CASE WHEN t.direction = 'CREDIT' THEN t.amount ELSE -t.amount END), 0)
+            FROM Transaction t
+            WHERE t.accountId = :accountId AND t.txDate >= :since
+            """)
+    java.math.BigDecimal netContributions(@Param("accountId") Long accountId,
+                                          @Param("since") java.time.LocalDate since);
 }

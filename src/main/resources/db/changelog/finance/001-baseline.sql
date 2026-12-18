@@ -54,7 +54,6 @@ ALTER SEQUENCE public.finance_category_rule_id_seq OWNED BY public.finance_categ
 CREATE TABLE public.finance_transaction (
     id bigint NOT NULL,
     account_id bigint NOT NULL,
-    date date NOT NULL,
     amount numeric(19,2) NOT NULL,
     description character varying(500),
     category_id bigint,
@@ -109,7 +108,6 @@ CREATE INDEX idx_finance_transaction_account_date ON public.finance_transaction 
 CREATE INDEX idx_finance_transaction_account_id ON public.finance_transaction USING btree (account_id);
 CREATE INDEX idx_finance_transaction_category_id ON public.finance_transaction USING btree (category_id);
 CREATE INDEX idx_finance_transaction_counterparty ON public.finance_transaction USING btree (counterparty);
-CREATE INDEX idx_finance_transaction_date ON public.finance_transaction USING btree (date);
 CREATE INDEX idx_finance_transaction_tx_id ON public.finance_transaction USING btree (tx_id);
 ALTER TABLE ONLY public.finance_category_rule
     ADD CONSTRAINT fk_finance_category_rule_category_id FOREIGN KEY (category_id) REFERENCES public.finance_category(id) ON DELETE CASCADE;

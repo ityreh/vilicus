@@ -93,6 +93,24 @@ creation/editing is admin-only.
 | POST | `/finance/transactions/recategorize` | bulk categorize |
 | POST | `/finance/accounts/{accountId}/import/preview` | multipart CAMT.052 XML |
 | POST | `/finance/accounts/{accountId}/import/confirm` | `{importId}` |
+| GET | `/finance/categories` | household-global categories |
+| GET | `/finance/budgets?month=YYYY-MM` | budget status (limit, spent, remaining) |
+| PUT | `/finance/budgets/{categoryId}?month` | set limit (admin) |
+| DELETE | `/finance/budgets/{categoryId}?month` | remove limit (admin) |
+| GET | `/finance/bills` | tracked bills with derived state |
+| GET | `/finance/bills/candidates` | detected recurring series (admin) |
+| POST | `/finance/bills` | track a bill (admin) |
+| DELETE | `/finance/bills/{id}` | archive a bill (admin) |
+| GET | `/finance/overview?month=YYYY-MM` | budget totals + bills due soon |
+| GET | `/finance/goals` | household goals with derived progress |
+| POST | `/finance/goals` | create a goal (admin) |
+| PUT | `/finance/goals/{id}` | update a goal (admin) |
+| DELETE | `/finance/goals/{id}` | archive a goal (admin) |
+| GET | `/finance/debts` | debts with remaining, months left, payoff date |
+| POST | `/finance/debts` | create a debt (admin) |
+| PUT | `/finance/debts/{id}` | update a debt (admin) |
+| DELETE | `/finance/debts/{id}` | archive a debt (admin) |
+| GET | `/finance/net-worth` | `{assets, liabilities, netWorth}` |
 
 CAMT import accepts XML only, max 25 MB. Categories are household-global.
 

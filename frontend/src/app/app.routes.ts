@@ -11,6 +11,9 @@ import { SetupComponent } from './pages/setup/setup.component';
 import { InviteComponent } from './pages/invite/invite.component';
 import { ResetComponent } from './pages/reset/reset.component';
 import { MembersComponent } from './pages/members/members.component';
+import { BudgetsComponent } from './pages/budgets/budgets.component';
+import { BillsComponent } from './pages/bills/bills.component';
+import { PlanningComponent } from './pages/planning/planning.component';
 import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -29,6 +32,9 @@ export const routes: Routes = [
       { path: 'import', component: ImportComponent },
       { path: 'accounts', component: AccountsComponent },
       { path: 'analytics', component: AnalyticsComponent },
+      { path: 'budgets', component: BudgetsComponent },
+      { path: 'bills', component: BillsComponent },
+      { path: 'planning', component: PlanningComponent },
       { path: 'settings', component: SettingsComponent },
       { path: 'members', component: MembersComponent, canActivate: [adminGuard] }
     ]

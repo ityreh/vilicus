@@ -20,8 +20,9 @@ describe('SidebarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have 6 navigation items', () => {
-    expect(component.navItems.length).toBe(6);
+  it('should have navigation items for every module page', () => {
+    const routes = component.navItems.map(item => item.route);
+    expect(routes).toEqual(jasmine.arrayContaining(['/dashboard', '/budgets', '/bills']));
   });
 
   it('should have correct navigation routes', () => {
@@ -37,13 +38,13 @@ describe('SidebarComponent', () => {
   it('should render all nav items', () => {
     const compiled = fixture.nativeElement;
     const navItems = compiled.querySelectorAll('.nav-item');
-    expect(navItems.length).toBe(6);
+    expect(navItems.length).toBe(component.navItems.length);
   });
 
   it('should render nav icons for each item', () => {
     const compiled = fixture.nativeElement;
     const icons = compiled.querySelectorAll('.nav-icon');
-    expect(icons.length).toBe(6);
+    expect(icons.length).toBe(component.navItems.length);
   });
 
   it('should call closeSidebar when nav item clicked', () => {

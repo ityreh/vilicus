@@ -6,6 +6,12 @@ databaseChangeLog:
       file: finance/002-seed-categories.sql
       relativeToChangelogFile: true
   - include:
+      file: finance/003-budgets-bills.sql
+      relativeToChangelogFile: true
+  - include:
+      file: finance/004-goals-debts.sql
+      relativeToChangelogFile: true
+  - include:
       file: identity/001-identity.sql
       relativeToChangelogFile: true
   - include:

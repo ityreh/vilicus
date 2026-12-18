@@ -27,6 +27,9 @@ export class SidebarComponent {
     { label: 'Transactions', route: '/transactions', icon: 'table' },
     { label: 'Import', route: '/import', icon: 'upload' },
     { label: 'Accounts', route: '/accounts', icon: 'card' },
+    { label: 'Budgets', route: '/budgets', icon: 'wallet' },
+    { label: 'Bills', route: '/bills', icon: 'repeat' },
+    { label: 'Planning', route: '/planning', icon: 'target' },
     { label: 'Analytics', route: '/analytics', icon: 'bars' },
     { label: 'Settings', route: '/settings', icon: 'gear' }
   ];

@@ -191,3 +191,92 @@ export interface ErrorResponse {
   message: string;
   timestamp?: string;
 }
+
+// Budget & bill models
+export type Cadence = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+export type BillState = 'UPCOMING' | 'DUE' | 'OVERDUE';
+
+export interface BudgetStatus {
+  categoryId: number;
+  categoryName: string;
+  limitAmount: number;
+  spent: number;
+  remaining: number;
+}
+
+export interface BillDto {
+  id: number;
+  name: string;
+  amount: number;
+  cadence: Cadence;
+  nextDueDate: string;
+  state: BillState;
+  paid: boolean;
+  accountId: number | null;
+  categoryId: number | null;
+}
+
+export interface BillCandidate {
+  counterparty: string;
+  amount: number;
+  cadence: Cadence | null;
+  occurrences: number;
+  lastSeen: string;
+  nextDueDate: string | null;
+}
+
+export interface TrackBillRequest {
+  name: string;
+  amount: number;
+  cadence: Cadence;
+  nextDueDate: string;
+  accountId?: number | null;
+  categoryId?: number | null;
+}
+
+// Planning models
+export interface GoalDto {
+  id: number;
+  name: string;
+  targetAmount: number;
+  targetDate: string | null;
+  accountId: number;
+  startedOn: string;
+  progress: number;
+  achieved: boolean;
+  status: string;
+}
+
+export interface GoalRequest {
+  name: string;
+  targetAmount: number;
+  targetDate?: string | null;
+  accountId: number;
+}
+
+export interface DebtDto {
+  id: number;
+  name: string;
+  principal: number;
+  annualInterestRate: number;
+  monthlyPayment: number;
+  startedOn: string;
+  remaining: number;
+  monthsLeft: number;
+  payoffDate: string | null;
+  paid: boolean;
+}
+
+export interface DebtRequest {
+  name: string;
+  principal: number;
+  annualInterestRate: number;
+  monthlyPayment: number;
+  startedOn: string;
+}
+
+export interface NetWorthDto {
+  assets: number;
+  liabilities: number;
+  netWorth: number;
+}
