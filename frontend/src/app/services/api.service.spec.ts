@@ -27,7 +27,7 @@ describe('ApiService', () => {
     const loginRequest = { email: 'test@example.com', password: 'password' };
     service.login(loginRequest).subscribe();
 
-    const req = httpMock.expectOne('http://localhost:8080/api/auth/login');
+    const req = httpMock.expectOne('/api/auth/login');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(loginRequest);
   });
@@ -35,7 +35,7 @@ describe('ApiService', () => {
   it('should call getAccounts endpoint', () => {
     service.getAccounts().subscribe();
 
-    const req = httpMock.expectOne('http://localhost:8080/api/accounts');
+    const req = httpMock.expectOne('/api/accounts');
     expect(req.request.method).toBe('GET');
   });
 
@@ -43,7 +43,7 @@ describe('ApiService', () => {
     service.getTransactions({ page: 0, size: 50 }).subscribe();
 
     const req = httpMock.expectOne(req =>
-      req.url === 'http://localhost:8080/api/transactions' &&
+      req.url === '/api/transactions' &&
       req.params.get('page') === '0' &&
       req.params.get('size') === '50'
     );
@@ -54,7 +54,7 @@ describe('ApiService', () => {
     service.getDashboard('30d').subscribe();
 
     const req = httpMock.expectOne(req =>
-      req.url === 'http://localhost:8080/api/dashboard' &&
+      req.url === '/api/dashboard' &&
       req.params.get('dateRange') === '30d'
     );
     expect(req.request.method).toBe('GET');
@@ -64,7 +64,7 @@ describe('ApiService', () => {
     service.getAnalytics('6m').subscribe();
 
     const req = httpMock.expectOne(req =>
-      req.url === 'http://localhost:8080/api/analytics' &&
+      req.url === '/api/analytics' &&
       req.params.get('dateRange') === '6m'
     );
     expect(req.request.method).toBe('GET');

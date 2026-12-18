@@ -1,110 +1,44 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
-import { LoginRequest, LoginResponse } from '../models';
+import { InviteAcceptRequest, InviteInfo, MemberDto, SetupRequest, SetupStatus } from '../models';
 
-@Injectable({
-  providedIn: 'root'
-})
+/**
+ * Session-based authentication state. The backend owns the session cookie;
+ * this service only caches who the current member is.
+ */
+@Injectable({ providedIn: 'root' })
 export class AuthService {
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.hasToken());
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+  private api = inject(ApiService);
 
-  private currentUserSubject = new BehaviorSubject<any>(this.getStoredUser());
-  public currentUser$ = this.currentUserSubject.asObservable();
+  readonly member = signal<MemberDto | null>(null);
+  readonly isAdmin = computed(() => this.member()?.role === 'ADMIN');
 
-  constructor(private api: ApiService) {}
-
-  /**
-   * Login user
-   */
-  login(request: LoginRequest): Observable<LoginResponse> {
-    return new Observable(observer => {
-      this.api.login(request).subscribe({
-        next: (response) => {
-          this.setToken(response.token);
-          this.setUser(response.user);
-          this.isAuthenticatedSubject.next(true);
-          this.currentUserSubject.next(response.user);
-          observer.next(response);
-          observer.complete();
-        },
-        error: (err) => {
-          console.error('Login failed:', err);
-          observer.error(err);
-        }
-      });
-    });
+  me(): Observable<MemberDto> {
+    return this.api.me().pipe(tap(member => this.member.set(member)));
   }
 
-  /**
-   * Register new user
-   */
-  register(email: string, password: string, name: string): Observable<LoginResponse> {
-    return new Observable(observer => {
-      this.api.register({ email, password, name }).subscribe({
-        next: (response) => {
-          this.setToken(response.token);
-          this.setUser(response.user);
-          this.isAuthenticatedSubject.next(true);
-          this.currentUserSubject.next(response.user);
-          observer.next(response);
-          observer.complete();
-        },
-        error: (err) => {
-          console.error('Registration failed:', err);
-          observer.error(err);
-        }
-      });
-    });
+  login(email: string, password: string): Observable<MemberDto> {
+    return this.api.login({ email, password }).pipe(tap(member => this.member.set(member)));
   }
 
-  /**
-   * Logout user
-   */
-  logout(): void {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('current_user');
-    this.isAuthenticatedSubject.next(false);
-    this.currentUserSubject.next(null);
+  logout(): Observable<void> {
+    return this.api.logout().pipe(tap(() => this.member.set(null)));
   }
 
-  /**
-   * Check if user is authenticated
-   */
-  isAuthenticated(): boolean {
-    return this.hasToken();
+  setupStatus(): Observable<SetupStatus> {
+    return this.api.getSetupStatus();
   }
 
-  /**
-   * Get current user
-   */
-  getCurrentUser(): any {
-    return this.currentUserSubject.getValue();
+  setup(request: SetupRequest): Observable<MemberDto> {
+    return this.api.setup(request).pipe(tap(member => this.member.set(member)));
   }
 
-  /**
-   * Get JWT token
-   */
-  getToken(): string | null {
-    return localStorage.getItem('auth_token');
+  inviteInfo(token: string): Observable<InviteInfo> {
+    return this.api.inviteInfo(token);
   }
 
-  // Private helper methods
-  private setToken(token: string): void {
-    localStorage.setItem('auth_token', token);
-  }
-
-  private setUser(user: any): void {
-    localStorage.setItem('current_user', JSON.stringify(user));
-  }
-
-  private getStoredUser(): any {
-    const user = localStorage.getItem('current_user');
-    return user ? JSON.parse(user) : null;
-  }
-
-  private hasToken(): boolean {
-    return !!localStorage.getItem('auth_token');
+  acceptInvite(token: string, request: InviteAcceptRequest): Observable<MemberDto> {
+    return this.api.acceptInvite(token, request).pipe(tap(member => this.member.set(member)));
   }
 }

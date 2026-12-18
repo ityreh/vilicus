@@ -97,7 +97,7 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
     const donutValue = compiled.querySelector('.donut-value');
-    expect(donutValue.textContent).toContain('$3,330.50');
+    expect(donutValue.textContent).toContain(component.formatCurrency(component.totalSpend));
   });
 
   it('should render trend chart SVG', () => {

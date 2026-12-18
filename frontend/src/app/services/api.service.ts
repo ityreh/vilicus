@@ -5,24 +5,61 @@ import {
   Account, CreateAccountRequest, Transaction, TransactionFilter, TransactionPage,
   UpdateTransactionCategoryRequest, BulkRecategorizeRequest, BulkRecategorizeResponse,
   ImportPreviewDto, ImportResultDto, DashboardDto, AnalyticsDto, Category,
-  LoginRequest, LoginResponse
+  LoginRequest, MemberDto, SetupStatus, SetupRequest, InviteInfo, InviteCreated,
+  InviteAcceptRequest, ResetPasswordResponse
 } from '../models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = '/api';
 
   constructor(private http: HttpClient) {}
 
-  // ==================== Auth ====================
-  login(request: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, request);
+  // ==================== Identity ====================
+  getSetupStatus(): Observable<SetupStatus> {
+    return this.http.get<SetupStatus>(`${this.apiUrl}/setup/status`);
   }
 
-  register(request: { email: string; password: string; name: string }): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/register`, request);
+  setup(request: SetupRequest): Observable<MemberDto> {
+    return this.http.post<MemberDto>(`${this.apiUrl}/setup`, request);
+  }
+
+  login(request: LoginRequest): Observable<MemberDto> {
+    return this.http.post<MemberDto>(`${this.apiUrl}/auth/login`, request);
+  }
+
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/logout`, {});
+  }
+
+  me(): Observable<MemberDto> {
+    return this.http.get<MemberDto>(`${this.apiUrl}/auth/me`);
+  }
+
+  inviteInfo(token: string): Observable<InviteInfo> {
+    return this.http.get<InviteInfo>(`${this.apiUrl}/invites/${token}`);
+  }
+
+  acceptInvite(token: string, request: InviteAcceptRequest): Observable<MemberDto> {
+    return this.http.post<MemberDto>(`${this.apiUrl}/invites/${token}/accept`, request);
+  }
+
+  createInvite(request: { email: string; role: string }): Observable<InviteCreated> {
+    return this.http.post<InviteCreated>(`${this.apiUrl}/invites`, request);
+  }
+
+  listMembers(): Observable<MemberDto[]> {
+    return this.http.get<MemberDto[]>(`${this.apiUrl}/members`);
+  }
+
+  resetMemberPassword(id: number): Observable<ResetPasswordResponse> {
+    return this.http.post<ResetPasswordResponse>(`${this.apiUrl}/members/${id}/reset-password`, {});
+  }
+
+  completePasswordReset(token: string, request: { password: string }): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/auth/password-reset/${token}`, request);
   }
 
   // ==================== Accounts ====================
@@ -55,7 +92,7 @@ export class ApiService {
       if (filter.direction && filter.direction !== 'all') params = params.set('direction', filter.direction);
       if (filter.dateFrom) params = params.set('dateFrom', filter.dateFrom);
       if (filter.dateTo) params = params.set('dateTo', filter.dateTo);
-      if (filter.page) params = params.set('page', filter.page.toString());
+      if (filter.page !== undefined) params = params.set('page', filter.page.toString());
       if (filter.size) params = params.set('size', filter.size.toString());
       if (filter.sort) params = params.set('sort', filter.sort);
     }

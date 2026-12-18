@@ -140,7 +140,7 @@ describe('TransactionsComponent', () => {
   });
 
   it('should deselect all when checkbox unchecked', () => {
-    component.selectedIds.add(1);
+    component.displayedTransactions.forEach(txn => component.selectedIds.add(txn.id));
     component.isSelectAllChecked = false;
     component.onSelectAllChange();
     expect(component.selectedIds.size).toBe(0);

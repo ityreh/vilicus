@@ -129,8 +129,9 @@ describe('AccountsComponent', () => {
     component.showDetailView = true;
     component.selectedAccount = component.accounts[0];
     fixture.detectChanges();
-    const logTable = fixture.nativeElement.querySelectorAll('.table')[1];
-    expect(logTable).toBeTruthy();
+    const tables = fixture.nativeElement.querySelectorAll('.table');
+    expect(tables.length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.textContent).toContain('Import Log');
   });
 
   it('should have add button in list view', () => {

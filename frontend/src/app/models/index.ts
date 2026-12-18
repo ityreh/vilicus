@@ -1,16 +1,50 @@
-// Auth Models
+// Identity Models
+export type Role = 'ADMIN' | 'ADULT' | 'CHILD';
+
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
-export interface LoginResponse {
+export interface MemberDto {
+  id: number;
+  email: string;
+  displayName: string;
+  role: Role;
+  enabled: boolean;
+  modules: Record<string, boolean>;
+}
+
+export interface SetupStatus {
+  needsSetup: boolean;
+}
+
+export interface SetupRequest {
+  householdName: string;
+  displayName: string;
+  email: string;
+  password: string;
+}
+
+export interface InviteInfo {
+  email: string;
+  role: Role;
+  expiresAt: string;
+}
+
+export interface InviteCreated {
   token: string;
-  user: {
-    id: number;
-    email: string;
-    name: string;
-  };
+  expiresAt: string;
+}
+
+export interface InviteAcceptRequest {
+  displayName: string;
+  password: string;
+}
+
+export interface ResetPasswordResponse {
+  token: string;
+  expiresAt: string;
 }
 
 // Account Models

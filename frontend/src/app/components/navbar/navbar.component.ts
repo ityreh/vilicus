@@ -1,23 +1,37 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { I18nService, Language } from '../../services/i18n.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 /**
- * Navbar component — top bar with logo, account selector, user menu, logout.
- * Responsive: shows hamburger on mobile (< 880px).
+ * Navbar component - top bar with logo, account selector, member info,
+ * language switcher and logout.
  */
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './navbar.component.html',
   styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent {
-  userInitials = 'JD';
-  userName = 'John Doe';
-  selectedAccount = 'Checking';
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  i18n = inject(I18nService);
 
+  readonly member = this.auth.member;
+  readonly userName = computed(() => this.member()?.displayName ?? '');
+  readonly userInitials = computed(() => {
+    const parts = this.userName().trim().split(/\s+/).filter(Boolean);
+    return parts.map(part => part[0]).join('').slice(0, 2).toUpperCase() || '?';
+  });
+
+  languages: Language[] = ['en', 'de'];
+
+  selectedAccount = 'Checking';
   accounts = [
     { id: 1, name: 'Checking' },
     { id: 2, name: 'Savings' }
@@ -27,13 +41,18 @@ export class NavbarComponent {
     this.selectedAccount = account;
   }
 
-  logout() {
-    console.log('Logout clicked');
-    // TODO: Implement logout via AuthService
+  setLanguage(language: string) {
+    this.i18n.setLanguage(language as Language);
   }
 
   toggleSidebar() {
-    // Emit event to toggle sidebar drawer on mobile
-    console.log('Toggle sidebar');
+    // sidebar drawer toggle lands with the shell rework in spec 005
+  }
+
+  logout() {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: () => this.router.navigate(['/login'])
+    });
   }
 }

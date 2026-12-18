@@ -99,7 +99,7 @@ vilicus/
 │   │   └── app.routes.ts              # Routing configuration
 │   └── README.md                      # Frontend-specific docs
 ├── src/                               # Spring Boot Backend
-│   ├── main/java/com/vilicus/finance/
+│   ├── main/java/de/ityreh/vilicus/finance/
 │   │   ├── controller/                # REST endpoints
 │   │   ├── service/                   # Business logic
 │   │   ├── repository/                # Data access (Spring Data JPA)

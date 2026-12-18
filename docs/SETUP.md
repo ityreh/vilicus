@@ -110,7 +110,7 @@ mvn spring-boot:run
 
 - Open project in IntelliJ IDEA or VS Code
 - Configure Run Configuration:
-  - Main class: `com.vilicus.finance.VilicusApplication`
+  - Main class: `de.ityreh.vilicus.finance.VilicusApplication`
   - VM options: (empty)
 - Run
 

@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - include:
+      file: finance/001-baseline.sql
+      relativeToChangelogFile: true
+  - include:
+      file: finance/002-seed-categories.sql
+      relativeToChangelogFile: true
+  - include:
+      file: identity/001-identity.sql
+      relativeToChangelogFile: true
+  - include:
+      file: identity/002-session.sql
+      relativeToChangelogFile: true
+  - include:
+      file: identity/003-password-reset.sql
+      relativeToChangelogFile: true
