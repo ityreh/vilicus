@@ -1,10 +1,10 @@
 package de.ityreh.vilicus.finance.integration;
 
-import de.ityreh.vilicus.finance.dto.ImportPreviewDto;
-import de.ityreh.vilicus.finance.dto.TransactionDto;
-import de.ityreh.vilicus.finance.service.CamtParser;
-import de.ityreh.vilicus.finance.service.ImportService;
-import de.ityreh.vilicus.finance.service.TransactionService;
+import de.ityreh.vilicus.finance.internal.web.dto.ImportPreviewDto;
+import de.ityreh.vilicus.finance.internal.web.dto.TransactionDto;
+import de.ityreh.vilicus.finance.internal.service.CamtParser;
+import de.ityreh.vilicus.finance.internal.service.ImportService;
+import de.ityreh.vilicus.finance.internal.service.TransactionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -228,7 +228,7 @@ public class TransactionImportWorkflowIntegrationTest {
         assertEquals(3, result.getTransactions().size());
 
         // Scenario: After import, user wants to bulk categorize all as "Dining"
-        List<de.ityreh.vilicus.finance.model.camt.CamtTransaction> transactions = result.getTransactions();
+        List<de.ityreh.vilicus.finance.internal.domain.camt.CamtTransaction> transactions = result.getTransactions();
 
         // Verify transaction details for categorization
         assertTrue(transactions.stream().anyMatch(t -> t.getCounterparty().contains("Grocery")));
@@ -301,7 +301,7 @@ public class TransactionImportWorkflowIntegrationTest {
         LocalDate queryStart = LocalDate.of(2026, 8, 1);
         LocalDate queryEnd = LocalDate.of(2026, 8, 15);
 
-        List<de.ityreh.vilicus.finance.model.camt.CamtTransaction> filtered = result.getTransactions()
+        List<de.ityreh.vilicus.finance.internal.domain.camt.CamtTransaction> filtered = result.getTransactions()
                 .stream()
                 .filter(t -> !t.getTxDate().isBefore(queryStart) && !t.getTxDate().isAfter(queryEnd))
                 .toList();
@@ -376,7 +376,7 @@ public class TransactionImportWorkflowIntegrationTest {
 
         // Step 5: Verify query would work
         LocalDate dateFilter = LocalDate.of(2026, 8, 10);
-        List<de.ityreh.vilicus.finance.model.camt.CamtTransaction> afterDate = parseResult.getTransactions()
+        List<de.ityreh.vilicus.finance.internal.domain.camt.CamtTransaction> afterDate = parseResult.getTransactions()
                 .stream()
                 .filter(t -> !t.getTxDate().isBefore(dateFilter))
                 .toList();

@@ -35,7 +35,8 @@ export class ImportService {
    * Confirm and execute import
    */
   confirmImport(accountId: number): Observable<ImportResultDto> {
-    return this.api.confirmImport(accountId);
+    const preview = this.previewSubject.getValue();
+    return this.api.confirmImport(accountId, preview?.importId ?? '');
   }
 
   /**

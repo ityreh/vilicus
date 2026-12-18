@@ -2,7 +2,6 @@ package de.ityreh.vilicus.identity;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.ityreh.vilicus.finance.repository.UserRepository;
 import de.ityreh.vilicus.identity.internal.repository.AuditLogRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,8 +56,6 @@ class IdentityApiIntegrationTest {
     private MockMvc mvc;
     private final ObjectMapper json = new ObjectMapper();
     @Autowired
-    private UserRepository financeUsers;
-    @Autowired
     private AuditLogRepository auditLogs;
 
     @Test
@@ -99,11 +96,9 @@ class IdentityApiIntegrationTest {
         mvc.perform(get("/auth/me").session(adminSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("admin@example.org"));
-        // the legacy finance module still serves its endpoints under session auth
-        mvc.perform(get("/accounts").session(adminSession))
+        // the finance module still serves its endpoints under session auth
+        mvc.perform(get("/finance/accounts").session(adminSession))
                 .andExpect(status().isOk());
-        assertTrue(financeUsers.findByEmail("admin@example.org").isPresent(),
-                "finance should have projected the member via MemberActivated");
 
         // --- admin invites a child
         MvcResult invite = mvc.perform(post("/invites").with(csrf()).session(adminSession)

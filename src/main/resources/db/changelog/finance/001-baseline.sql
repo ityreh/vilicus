@@ -1,9 +1,10 @@
 -- liquibase formatted sql
 -- changeset finance:001-baseline author:subq
--- comment: Baseline finance schema (users, accounts, categories, category_rules, transactions) as the entities expect it
-CREATE TABLE public.accounts (
+-- comment: Baseline finance schema (accounts, categories, rules, transactions) owned by the finance module
+CREATE TABLE public.finance_account (
     id bigint NOT NULL,
-    user_id bigint NOT NULL,
+    owner_member_id bigint NOT NULL,
+    shared boolean DEFAULT FALSE NOT NULL,
     name character varying(100) NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -12,30 +13,30 @@ CREATE TABLE public.accounts (
     iban character varying(34) NOT NULL,
     status character varying(20) NOT NULL,
     type character varying(20) NOT NULL,
-    CONSTRAINT accounts_type_check CHECK (((type)::text = ANY ((ARRAY['BANK_ACCOUNT'::character varying, 'CREDIT_CARD'::character varying, 'CASH'::character varying, 'SAVINGS'::character varying, 'INVESTMENT'::character varying])::text[])))
+    CONSTRAINT finance_account_type_check CHECK (((type)::text = ANY ((ARRAY['BANK_ACCOUNT'::character varying, 'CREDIT_CARD'::character varying, 'CASH'::character varying, 'SAVINGS'::character varying, 'INVESTMENT'::character varying])::text[])))
 );
-CREATE SEQUENCE public.accounts_id_seq
+CREATE SEQUENCE public.finance_account_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.accounts_id_seq OWNED BY public.accounts.id;
-CREATE TABLE public.categories (
+ALTER SEQUENCE public.finance_account_id_seq OWNED BY public.finance_account.id;
+CREATE TABLE public.finance_category (
     id bigint NOT NULL,
     name character varying(100) NOT NULL,
     color character varying(7) NOT NULL,
     "order" integer DEFAULT 0 NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-CREATE SEQUENCE public.categories_id_seq
+CREATE SEQUENCE public.finance_category_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.categories_id_seq OWNED BY public.categories.id;
-CREATE TABLE public.category_rules (
+ALTER SEQUENCE public.finance_category_id_seq OWNED BY public.finance_category.id;
+CREATE TABLE public.finance_category_rule (
     id bigint NOT NULL,
     category_id bigint NOT NULL,
     pattern character varying(255) NOT NULL,
@@ -43,14 +44,14 @@ CREATE TABLE public.category_rules (
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-CREATE SEQUENCE public.category_rules_id_seq
+CREATE SEQUENCE public.finance_category_rule_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.category_rules_id_seq OWNED BY public.category_rules.id;
-CREATE TABLE public.transactions (
+ALTER SEQUENCE public.finance_category_rule_id_seq OWNED BY public.finance_category_rule.id;
+CREATE TABLE public.finance_transaction (
     id bigint NOT NULL,
     account_id bigint NOT NULL,
     date date NOT NULL,
@@ -69,72 +70,50 @@ CREATE TABLE public.transactions (
     status character varying(20) NOT NULL,
     tx_date date NOT NULL
 );
-CREATE SEQUENCE public.transactions_id_seq
+CREATE SEQUENCE public.finance_transaction_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-ALTER SEQUENCE public.transactions_id_seq OWNED BY public.transactions.id;
-CREATE TABLE public.users (
-    id bigint NOT NULL,
-    email character varying(255) NOT NULL,
-    password_hash character varying(255) NOT NULL,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-CREATE SEQUENCE public.users_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
-ALTER TABLE ONLY public.accounts ALTER COLUMN id SET DEFAULT nextval('public.accounts_id_seq'::regclass);
-ALTER TABLE ONLY public.categories ALTER COLUMN id SET DEFAULT nextval('public.categories_id_seq'::regclass);
-ALTER TABLE ONLY public.category_rules ALTER COLUMN id SET DEFAULT nextval('public.category_rules_id_seq'::regclass);
-ALTER TABLE ONLY public.transactions ALTER COLUMN id SET DEFAULT nextval('public.transactions_id_seq'::regclass);
-ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
-ALTER TABLE ONLY public.accounts
-    ADD CONSTRAINT accounts_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.categories
-    ADD CONSTRAINT categories_name_key UNIQUE (name);
-ALTER TABLE ONLY public.categories
-    ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.category_rules
-    ADD CONSTRAINT category_rules_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.transactions
-    ADD CONSTRAINT transactions_pkey PRIMARY KEY (id);
-ALTER TABLE ONLY public.transactions
-    ADD CONSTRAINT transactions_tx_id_key UNIQUE (tx_id);
-ALTER TABLE ONLY public.accounts
-    ADD CONSTRAINT uc_accounts_user_iban UNIQUE (user_id, iban);
-ALTER TABLE ONLY public.accounts
-    ADD CONSTRAINT uc_accounts_user_name UNIQUE (user_id, name);
-ALTER TABLE ONLY public.transactions
-    ADD CONSTRAINT uc_transactions_account_tx_id UNIQUE (account_id, tx_id);
-ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_email_key UNIQUE (email);
-ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
-CREATE INDEX idx_accounts_status ON public.accounts USING btree (status);
-CREATE INDEX idx_accounts_type ON public.accounts USING btree (type);
-CREATE INDEX idx_accounts_user_id ON public.accounts USING btree (user_id);
-CREATE INDEX idx_categories_order ON public.categories USING btree ("order");
-CREATE INDEX idx_category_rules_category_id ON public.category_rules USING btree (category_id);
-CREATE INDEX idx_category_rules_order ON public.category_rules USING btree ("order");
-CREATE INDEX idx_transactions_account_date ON public.transactions USING btree (account_id, tx_date);
-CREATE INDEX idx_transactions_account_id ON public.transactions USING btree (account_id);
-CREATE INDEX idx_transactions_category_id ON public.transactions USING btree (category_id);
-CREATE INDEX idx_transactions_counterparty ON public.transactions USING btree (counterparty);
-CREATE INDEX idx_transactions_date ON public.transactions USING btree (date);
-CREATE INDEX idx_transactions_tx_id ON public.transactions USING btree (tx_id);
-CREATE INDEX idx_users_email ON public.users USING btree (email);
-ALTER TABLE ONLY public.accounts
-    ADD CONSTRAINT fk_accounts_user_id FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.category_rules
-    ADD CONSTRAINT fk_category_rules_category_id FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.transactions
-    ADD CONSTRAINT fk_transactions_account_id FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.transactions
-    ADD CONSTRAINT fk_transactions_category_id FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+ALTER SEQUENCE public.finance_transaction_id_seq OWNED BY public.finance_transaction.id;
+ALTER TABLE ONLY public.finance_account ALTER COLUMN id SET DEFAULT nextval('public.finance_account_id_seq'::regclass);
+ALTER TABLE ONLY public.finance_category ALTER COLUMN id SET DEFAULT nextval('public.finance_category_id_seq'::regclass);
+ALTER TABLE ONLY public.finance_category_rule ALTER COLUMN id SET DEFAULT nextval('public.finance_category_rule_id_seq'::regclass);
+ALTER TABLE ONLY public.finance_transaction ALTER COLUMN id SET DEFAULT nextval('public.finance_transaction_id_seq'::regclass);
+ALTER TABLE ONLY public.finance_account
+    ADD CONSTRAINT finance_account_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.finance_category
+    ADD CONSTRAINT finance_category_name_key UNIQUE (name);
+ALTER TABLE ONLY public.finance_category
+    ADD CONSTRAINT finance_category_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.finance_category_rule
+    ADD CONSTRAINT finance_category_rule_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.finance_transaction
+    ADD CONSTRAINT finance_transaction_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.finance_transaction
+    ADD CONSTRAINT finance_transaction_tx_id_key UNIQUE (tx_id);
+ALTER TABLE ONLY public.finance_account
+    ADD CONSTRAINT uc_finance_account_owner_iban UNIQUE (owner_member_id, iban);
+ALTER TABLE ONLY public.finance_account
+    ADD CONSTRAINT uc_finance_account_owner_name UNIQUE (owner_member_id, name);
+ALTER TABLE ONLY public.finance_transaction
+    ADD CONSTRAINT uc_finance_transaction_account_tx_id UNIQUE (account_id, tx_id);
+CREATE INDEX idx_finance_account_owner ON public.finance_account USING btree (owner_member_id);
+CREATE INDEX idx_finance_account_status ON public.finance_account USING btree (status);
+CREATE INDEX idx_finance_account_type ON public.finance_account USING btree (type);
+CREATE INDEX idx_finance_category_order ON public.finance_category USING btree ("order");
+CREATE INDEX idx_finance_category_rule_category_id ON public.finance_category_rule USING btree (category_id);
+CREATE INDEX idx_finance_category_rule_order ON public.finance_category_rule USING btree ("order");
+CREATE INDEX idx_finance_transaction_account_date ON public.finance_transaction USING btree (account_id, tx_date);
+CREATE INDEX idx_finance_transaction_account_id ON public.finance_transaction USING btree (account_id);
+CREATE INDEX idx_finance_transaction_category_id ON public.finance_transaction USING btree (category_id);
+CREATE INDEX idx_finance_transaction_counterparty ON public.finance_transaction USING btree (counterparty);
+CREATE INDEX idx_finance_transaction_date ON public.finance_transaction USING btree (date);
+CREATE INDEX idx_finance_transaction_tx_id ON public.finance_transaction USING btree (tx_id);
+ALTER TABLE ONLY public.finance_category_rule
+    ADD CONSTRAINT fk_finance_category_rule_category_id FOREIGN KEY (category_id) REFERENCES public.finance_category(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.finance_transaction
+    ADD CONSTRAINT fk_finance_transaction_account_id FOREIGN KEY (account_id) REFERENCES public.finance_account(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.finance_transaction
+    ADD CONSTRAINT fk_finance_transaction_category_id FOREIGN KEY (category_id) REFERENCES public.finance_category(id) ON DELETE SET NULL;

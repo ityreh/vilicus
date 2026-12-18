@@ -8,6 +8,8 @@ public interface AccessControl {
 
     MemberId currentMember();
 
+    Role currentRole();
+
     boolean canAccessModule(ModuleKey module);
 
     /** @throws org.springframework.security.access.AccessDeniedException if not allowed */

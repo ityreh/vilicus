@@ -35,7 +35,7 @@ describe('ApiService', () => {
   it('should call getAccounts endpoint', () => {
     service.getAccounts().subscribe();
 
-    const req = httpMock.expectOne('/api/accounts');
+    const req = httpMock.expectOne('/api/finance/accounts');
     expect(req.request.method).toBe('GET');
   });
 
@@ -43,7 +43,7 @@ describe('ApiService', () => {
     service.getTransactions({ page: 0, size: 50 }).subscribe();
 
     const req = httpMock.expectOne(req =>
-      req.url === '/api/transactions' &&
+      req.url === '/api/finance/transactions' &&
       req.params.get('page') === '0' &&
       req.params.get('size') === '50'
     );

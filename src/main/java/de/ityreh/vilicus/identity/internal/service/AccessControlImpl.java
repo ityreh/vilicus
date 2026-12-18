@@ -27,6 +27,11 @@ public class AccessControlImpl implements AccessControl {
     }
 
     @Override
+    public Role currentRole() {
+        return currentDetails().getRole();
+    }
+
+    @Override
     public boolean canAccessModule(ModuleKey module) {
         MemberDetails details = currentDetails();
         return moduleAccess.canAccess(details.getMemberId(), details.getRole(), module);

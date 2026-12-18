@@ -2,7 +2,7 @@
 -- changeset finance:002-seed-categories author:subq
 -- comment: Seed 15 predefined transaction categories
 
-INSERT INTO categories (name, color, "order") VALUES
+INSERT INTO finance_category (name, color, "order") VALUES
     ('Groceries', '#2ECC71', 1),
     ('Utilities', '#3498DB', 2),
     ('Entertainment', '#E74C3C', 3),

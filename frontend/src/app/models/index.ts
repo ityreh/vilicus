@@ -130,6 +130,7 @@ export interface ImportPreviewTransaction {
 }
 
 export interface ImportPreviewDto {
+  importId: string;
   transactions: ImportPreviewTransaction[];
   totalTransactions: number;
   duplicateCount: number;

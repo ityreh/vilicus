@@ -64,23 +64,23 @@ export class ApiService {
 
   // ==================== Accounts ====================
   getAccounts(): Observable<Account[]> {
-    return this.http.get<Account[]>(`${this.apiUrl}/accounts`);
+    return this.http.get<Account[]>(`${this.apiUrl}/finance/accounts`);
   }
 
   getAccount(id: number): Observable<Account> {
-    return this.http.get<Account>(`${this.apiUrl}/accounts/${id}`);
+    return this.http.get<Account>(`${this.apiUrl}/finance/accounts/${id}`);
   }
 
   createAccount(request: CreateAccountRequest): Observable<Account> {
-    return this.http.post<Account>(`${this.apiUrl}/accounts`, request);
+    return this.http.post<Account>(`${this.apiUrl}/finance/accounts`, request);
   }
 
   updateAccount(id: number, request: Partial<Account>): Observable<Account> {
-    return this.http.put<Account>(`${this.apiUrl}/accounts/${id}`, request);
+    return this.http.put<Account>(`${this.apiUrl}/finance/accounts/${id}`, request);
   }
 
   deleteAccount(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/accounts/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/finance/accounts/${id}`);
   }
 
   // ==================== Transactions ====================
@@ -96,18 +96,18 @@ export class ApiService {
       if (filter.size) params = params.set('size', filter.size.toString());
       if (filter.sort) params = params.set('sort', filter.sort);
     }
-    return this.http.get<TransactionPage>(`${this.apiUrl}/transactions`, { params });
+    return this.http.get<TransactionPage>(`${this.apiUrl}/finance/transactions`, { params });
   }
 
   getTransaction(id: number, accountId: number): Observable<Transaction> {
-    return this.http.get<Transaction>(`${this.apiUrl}/transactions/${id}`, {
+    return this.http.get<Transaction>(`${this.apiUrl}/finance/transactions/${id}`, {
       params: new HttpParams().set('accountId', accountId.toString())
     });
   }
 
   updateTransactionCategory(accountId: number, transactionId: number, request: UpdateTransactionCategoryRequest): Observable<Transaction> {
     return this.http.put<Transaction>(
-      `${this.apiUrl}/transactions/${transactionId}/category`,
+      `${this.apiUrl}/finance/transactions/${transactionId}/category`,
       request,
       { params: new HttpParams().set('accountId', accountId.toString()) }
     );
@@ -115,7 +115,7 @@ export class ApiService {
 
   bulkRecategorize(accountId: number, request: BulkRecategorizeRequest): Observable<BulkRecategorizeResponse> {
     return this.http.post<BulkRecategorizeResponse>(
-      `${this.apiUrl}/transactions/recategorize`,
+      `${this.apiUrl}/finance/transactions/recategorize`,
       request,
       { params: new HttpParams().set('accountId', accountId.toString()) }
     );
@@ -123,7 +123,7 @@ export class ApiService {
 
   archiveTransaction(accountId: number, transactionId: number): Observable<void> {
     return this.http.delete<void>(
-      `${this.apiUrl}/transactions/${transactionId}`,
+      `${this.apiUrl}/finance/transactions/${transactionId}`,
       { params: new HttpParams().set('accountId', accountId.toString()) }
     );
   }
@@ -132,16 +132,13 @@ export class ApiService {
   uploadFile(accountId: number, file: File): Observable<ImportPreviewDto> {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('accountId', accountId.toString());
-    return this.http.post<ImportPreviewDto>(`${this.apiUrl}/import/preview`, formData);
+    return this.http.post<ImportPreviewDto>(
+      `${this.apiUrl}/finance/accounts/${accountId}/import/preview`, formData);
   }
 
-  confirmImport(accountId: number): Observable<ImportResultDto> {
+  confirmImport(accountId: number, importId: string): Observable<ImportResultDto> {
     return this.http.post<ImportResultDto>(
-      `${this.apiUrl}/import/confirm`,
-      {},
-      { params: new HttpParams().set('accountId', accountId.toString()) }
-    );
+      `${this.apiUrl}/finance/accounts/${accountId}/import/confirm`, { importId });
   }
 
   // ==================== Dashboard ====================
