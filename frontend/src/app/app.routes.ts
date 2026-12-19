@@ -1,42 +1,26 @@
 import { Routes } from '@angular/router';
-import { LayoutComponent } from './components/layout/layout.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { TransactionsComponent } from './pages/transactions/transactions.component';
-import { ImportComponent } from './pages/import/import.component';
-import { AccountsComponent } from './pages/accounts/accounts.component';
-import { AnalyticsComponent } from './pages/analytics/analytics.component';
-import { SettingsComponent } from './pages/settings/settings.component';
-import { LoginComponent } from './pages/login/login.component';
-import { SetupComponent } from './pages/setup/setup.component';
-import { InviteComponent } from './pages/invite/invite.component';
-import { ResetComponent } from './pages/reset/reset.component';
-import { MembersComponent } from './pages/members/members.component';
-import { BudgetsComponent } from './pages/budgets/budgets.component';
-import { BillsComponent } from './pages/bills/bills.component';
-import { PlanningComponent } from './pages/planning/planning.component';
-import { adminGuard, authGuard } from './guards/auth.guard';
+import { adminGuard, authGuard } from '@shell/auth.guard';
 
 export const routes: Routes = [
-  { path: 'setup', component: SetupComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'invite/:token', component: InviteComponent },
-  { path: 'reset/:token', component: ResetComponent },
+  { path: 'setup', loadComponent: () => import('@modules/identity/pages/setup/setup.component').then(m => m.SetupComponent) },
+  { path: 'login', loadComponent: () => import('@modules/identity/pages/login/login.component').then(m => m.LoginComponent) },
+  { path: 'invite/:token', loadComponent: () => import('@modules/identity/pages/invite/invite.component').then(m => m.InviteComponent) },
+  { path: 'reset/:token', loadComponent: () => import('@modules/identity/pages/reset/reset.component').then(m => m.ResetComponent) },
   {
     path: '',
-    component: LayoutComponent,
+    loadComponent: () => import('@shell/layout/layout.component').then(m => m.LayoutComponent),
     canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'transactions', component: TransactionsComponent },
-      { path: 'import', component: ImportComponent },
-      { path: 'accounts', component: AccountsComponent },
-      { path: 'analytics', component: AnalyticsComponent },
-      { path: 'budgets', component: BudgetsComponent },
-      { path: 'bills', component: BillsComponent },
-      { path: 'planning', component: PlanningComponent },
-      { path: 'settings', component: SettingsComponent },
-      { path: 'members', component: MembersComponent, canActivate: [adminGuard] }
+      { path: 'dashboard', loadComponent: () => import('@modules/finance/pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'accounts', loadComponent: () => import('@modules/finance/pages/accounts/accounts.component').then(m => m.AccountsComponent) },
+      { path: 'transactions', loadComponent: () => import('@modules/finance/pages/transactions/transactions.component').then(m => m.TransactionsComponent) },
+      { path: 'import', loadComponent: () => import('@modules/finance/pages/import/import.component').then(m => m.ImportComponent) },
+      { path: 'budgets', loadComponent: () => import('@modules/finance/pages/budgets/budgets.component').then(m => m.BudgetsComponent) },
+      { path: 'bills', loadComponent: () => import('@modules/finance/pages/bills/bills.component').then(m => m.BillsComponent) },
+      { path: 'planning', loadComponent: () => import('@modules/finance/pages/planning/planning.component').then(m => m.PlanningComponent) },
+      { path: 'settings', loadComponent: () => import('@modules/identity/pages/settings/settings.component').then(m => m.SettingsComponent) },
+      { path: 'members', loadComponent: () => import('@modules/identity/pages/members/members.component').then(m => m.MembersComponent), canActivate: [adminGuard] }
     ]
   },
   { path: '**', redirectTo: '' }
