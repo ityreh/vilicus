@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vilicus-postgres
+spec:
+  selector:
+    app: vilicus-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
