@@ -9,10 +9,10 @@ import { MemberDto, Role } from '@shared/models';
   standalone: true,
   imports: [FormsModule, TranslatePipe],
   template: `
-    <section class="members">
+    <div class="page">
       <h1>{{ 'members.title' | t }}</h1>
 
-      <table>
+      <table class="table">
         <thead>
           <tr>
             <th>{{ 'members.email' | t }}</th>
@@ -29,7 +29,7 @@ import { MemberDto, Role } from '@shared/models';
               <td>{{ member.displayName }}</td>
               <td>{{ 'role.' + member.role | t }}</td>
               <td>{{ (member.enabled ? 'members.enabled' : 'members.disabled') | t }}</td>
-              <td><button (click)="resetPassword(member.id)">{{ 'members.reset' | t }}</button></td>
+              <td><button class="btn" (click)="resetPassword(member.id)">{{ 'members.reset' | t }}</button></td>
             </tr>
           }
         </tbody>
@@ -41,32 +41,23 @@ import { MemberDto, Role } from '@shared/models';
 
       <h2>{{ 'members.inviteTitle' | t }}</h2>
       <form (ngSubmit)="createInvite()" class="invite-form">
-        <input name="inviteEmail" type="email" [(ngModel)]="inviteEmail"
+        <input class="input" name="inviteEmail" type="email" [(ngModel)]="inviteEmail"
                [placeholder]="'members.email' | t" required>
-        <select name="inviteRole" [(ngModel)]="inviteRole">
+        <select class="input" name="inviteRole" [(ngModel)]="inviteRole">
           <option value="ADULT">{{ 'role.ADULT' | t }}</option>
           <option value="CHILD">{{ 'role.CHILD' | t }}</option>
           <option value="ADMIN">{{ 'role.ADMIN' | t }}</option>
         </select>
-        <button type="submit">{{ 'members.createInvite' | t }}</button>
+        <button class="btn" type="submit">{{ 'members.createInvite' | t }}</button>
       </form>
       @if (inviteLink()) {
         <p class="link">{{ 'members.inviteLink' | t }}: <code>{{ inviteLink() }}</code></p>
       }
-    </section>
+    </div>
   `,
   styles: [`
-    .members { padding: 1.5rem; color: #cdd6f4; display: flex; flex-direction: column; gap: 1rem; }
-    h1, h2 { margin: 0; }
-    h1 { color: #9184d9; font-size: 1.3rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #2a2e40; }
-    th { opacity: 0.7; font-weight: 500; }
-    button { padding: 0.35rem 0.7rem; border: 0; border-radius: 6px; background: #9184d9; color: #161826; font-weight: 600; cursor: pointer; }
-    .invite-form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    input, select { padding: 0.5rem; border-radius: 6px; border: 1px solid #3b3f55; background: #161826; color: inherit; }
-    .link code { word-break: break-all; color: #a6e3a1; }
-  `]
+    .link code { word-break: break-all; color: var(--success); }
+`]
 })
 export class MembersComponent implements OnInit {
   private api = inject(IdentityApiService);

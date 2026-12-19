@@ -16,7 +16,7 @@ import { BillCandidate, BillDto } from '@shared/models';
       @if (bills().length === 0) {
         <p class="hint">{{ 'bills.empty' | t }}</p>
       } @else {
-        <table>
+        <table class="table">
           <thead>
             <tr>
               <th>{{ 'bills.name' | t }}</th>
@@ -40,7 +40,7 @@ import { BillCandidate, BillDto } from '@shared/models';
                 </td>
                 <td>
                   @if (isAdmin()) {
-                    <button class="ghost" (click)="archive(bill)">{{ 'bills.archive' | t }}</button>
+                    <button class="btn btn-danger" (click)="archive(bill)">{{ 'bills.archive' | t }}</button>
                   }
                 </td>
               </tr>
@@ -54,7 +54,7 @@ import { BillCandidate, BillDto } from '@shared/models';
         @if (candidates().length === 0) {
           <p class="hint">{{ 'bills.noCandidates' | t }}</p>
         } @else {
-          <table>
+          <table class="table">
             <thead>
               <tr>
                 <th>{{ 'bills.name' | t }}</th>
@@ -74,7 +74,7 @@ import { BillCandidate, BillDto } from '@shared/models';
                   <td>{{ candidate.occurrences }}</td>
                   <td>{{ candidate.nextDueDate ?? '?' }}</td>
                   <td>
-                    <button [disabled]="!candidate.cadence" (click)="track(candidate)">{{ 'bills.track' | t }}</button>
+                    <button class="btn" [disabled]="!candidate.cadence" (click)="track(candidate)">{{ 'bills.track' | t }}</button>
                   </td>
                 </tr>
               }
@@ -85,22 +85,11 @@ import { BillCandidate, BillDto } from '@shared/models';
     </section>
   `,
   styles: [`
-    .page { padding: 1.5rem; color: #cdd6f4; display: flex; flex-direction: column; gap: 1rem; }
-    h1 { margin: 0; color: #9184d9; font-size: 1.3rem; }
-    h2 { margin: 0.75rem 0 0; font-size: 1rem; opacity: 0.85; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #2a2e40; }
-    th { opacity: 0.7; font-weight: 500; }
-    button { padding: 0.35rem 0.7rem; border: 0; border-radius: 6px; background: #9184d9; color: #161826; font-weight: 600; cursor: pointer; }
-    button.ghost { background: transparent; color: #f38ba8; border: 1px solid #f38ba8; }
-    button:disabled { opacity: 0.4; cursor: default; }
-    .state { padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.8rem; }
-    .state.upcoming { background: #2a2e40; }
-    .state.due { background: #f9e2af; color: #161826; }
-    .state.overdue { background: #f38ba8; color: #161826; }
-    .paid { margin-left: 0.35rem; font-size: 0.8rem; color: #a6e3a1; }
-    .hint { opacity: 0.7; }
-  `]
+    .state { padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.8rem; background: var(--surface-2); }
+    .state.due { background: var(--warning); color: var(--bg); }
+    .state.overdue { background: var(--danger); color: var(--bg); }
+    .paid { margin-left: 0.35rem; font-size: 0.8rem; color: var(--success); }
+`]
 })
 export class BillsComponent implements OnInit {
   private api = inject(FinanceApiService);

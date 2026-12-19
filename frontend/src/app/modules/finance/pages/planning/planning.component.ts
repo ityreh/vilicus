@@ -15,7 +15,7 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
       <h1>{{ 'planning.title' | t }}</h1>
 
       @if (netWorth(); as worth) {
-        <div class="cards">
+        <div class="card-grid">
           <div class="card"><span>{{ 'planning.netWorth' | t }}</span><strong>{{ worth.netWorth | number: '1.2-2' }}</strong></div>
           <div class="card"><span>{{ 'planning.assets' | t }}</span><strong>{{ worth.assets | number: '1.2-2' }}</strong></div>
           <div class="card"><span>{{ 'planning.liabilities' | t }}</span><strong>{{ worth.liabilities | number: '1.2-2' }}</strong></div>
@@ -26,7 +26,7 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
       @if (goals().length === 0) {
         <p class="hint">{{ 'planning.noGoals' | t }}</p>
       } @else {
-        <table>
+        <table class="table">
           <thead>
             <tr>
               <th>{{ 'planning.name' | t }}</th>
@@ -46,7 +46,7 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
                   <div class="bar"><div class="fill" [style.width.%]="goalPercent(goal)"></div></div>
                 </td>
                 <td>{{ goal.targetDate ?? '-' }}</td>
-                <td>@if (isAdmin()) { <button class="ghost" (click)="archiveGoal(goal.id)">{{ 'planning.archive' | t }}</button> }</td>
+                <td>@if (isAdmin()) { <button class="btn btn-danger" (click)="archiveGoal(goal.id)">{{ 'planning.archive' | t }}</button> }</td>
               </tr>
             }
           </tbody>
@@ -55,16 +55,16 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
 
       @if (isAdmin()) {
         <div class="form">
-          <input placeholder="{{ 'planning.name' | t }}" [(ngModel)]="goalForm.name">
-          <input type="number" min="1" step="0.01" placeholder="{{ 'planning.target' | t }}" [(ngModel)]="goalForm.targetAmount">
-          <input type="date" [(ngModel)]="goalForm.targetDate">
-          <select [(ngModel)]="goalForm.accountId">
+          <input class="input" placeholder="{{ 'planning.name' | t }}" [(ngModel)]="goalForm.name">
+          <input class="input" type="number" min="1" step="0.01" placeholder="{{ 'planning.target' | t }}" [(ngModel)]="goalForm.targetAmount">
+          <input class="input" type="date" [(ngModel)]="goalForm.targetDate">
+          <select class="input" [(ngModel)]="goalForm.accountId">
             <option [ngValue]="null" disabled>{{ 'planning.account' | t }}</option>
             @for (account of accounts(); track account.id) {
               <option [ngValue]="account.id">{{ account.name }}</option>
             }
           </select>
-          <button (click)="addGoal()">{{ 'planning.addGoal' | t }}</button>
+          <button class="btn" (click)="addGoal()">{{ 'planning.addGoal' | t }}</button>
         </div>
       }
 
@@ -72,7 +72,7 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
       @if (debts().length === 0) {
         <p class="hint">{{ 'planning.noDebts' | t }}</p>
       } @else {
-        <table>
+        <table class="table">
           <thead>
             <tr>
               <th>{{ 'planning.name' | t }}</th>
@@ -93,7 +93,7 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
                 <td>{{ debt.remaining | number: '1.2-2' }}</td>
                 <td>{{ debt.monthsLeft < 0 ? ('planning.never' | t) : debt.monthsLeft }}</td>
                 <td>{{ debt.payoffDate ?? '-' }}</td>
-                <td>@if (isAdmin()) { <button class="ghost" (click)="archiveDebt(debt.id)">{{ 'planning.archive' | t }}</button> }</td>
+                <td>@if (isAdmin()) { <button class="btn btn-danger" (click)="archiveDebt(debt.id)">{{ 'planning.archive' | t }}</button> }</td>
               </tr>
             }
           </tbody>
@@ -102,37 +102,25 @@ import { Account, DebtDto, GoalDto, NetWorthDto } from '@shared/models';
 
       @if (isAdmin()) {
         <div class="form">
-          <input placeholder="{{ 'planning.name' | t }}" [(ngModel)]="debtForm.name">
-          <input type="number" min="1" step="0.01" placeholder="{{ 'planning.principal' | t }}" [(ngModel)]="debtForm.principal">
-          <input type="number" min="0" max="100" step="0.01" placeholder="{{ 'planning.rate' | t }}" [(ngModel)]="debtForm.annualInterestRate">
-          <input type="number" min="1" step="0.01" placeholder="{{ 'planning.payment' | t }}" [(ngModel)]="debtForm.monthlyPayment">
-          <input type="date" [(ngModel)]="debtForm.startedOn">
-          <button (click)="addDebt()">{{ 'planning.addDebt' | t }}</button>
+          <input class="input" placeholder="{{ 'planning.name' | t }}" [(ngModel)]="debtForm.name">
+          <input class="input" type="number" min="1" step="0.01" placeholder="{{ 'planning.principal' | t }}" [(ngModel)]="debtForm.principal">
+          <input class="input" type="number" min="0" max="100" step="0.01" placeholder="{{ 'planning.rate' | t }}" [(ngModel)]="debtForm.annualInterestRate">
+          <input class="input" type="number" min="1" step="0.01" placeholder="{{ 'planning.payment' | t }}" [(ngModel)]="debtForm.monthlyPayment">
+          <input class="input" type="date" [(ngModel)]="debtForm.startedOn">
+          <button class="btn" (click)="addDebt()">{{ 'planning.addDebt' | t }}</button>
         </div>
       }
     </section>
   `,
   styles: [`
-    .page { padding: 1.5rem; color: #cdd6f4; display: flex; flex-direction: column; gap: 1rem; }
-    h1 { margin: 0; color: #9184d9; font-size: 1.3rem; }
-    h2 { margin: 0.75rem 0 0; font-size: 1rem; opacity: 0.85; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #2a2e40; vertical-align: middle; }
-    th { opacity: 0.7; font-weight: 500; }
-    .cards { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-    .card { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1.2rem; border-radius: 10px; background: #1e2130; min-width: 150px; }
+    .card { display: flex; flex-direction: column; gap: 0.25rem; }
     .card span { font-size: 0.8rem; opacity: 0.7; }
     .card strong { font-size: 1.2rem; }
     .form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    input, select { padding: 0.45rem; border-radius: 6px; border: 1px solid #3b3f55; background: #161826; color: inherit; }
-    button { padding: 0.35rem 0.7rem; border: 0; border-radius: 6px; background: #9184d9; color: #161826; font-weight: 600; cursor: pointer; }
-    button.ghost { background: transparent; color: #f38ba8; border: 1px solid #f38ba8; }
-    .bar { height: 5px; border-radius: 3px; background: #2a2e40; margin-top: 0.25rem; overflow: hidden; }
-    .fill { height: 100%; background: #9184d9; }
-    .badge { padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem; }
-    .badge.achieved { background: #a6e3a1; color: #161826; }
-    .hint { opacity: 0.7; }
-  `]
+    .bar { height: 5px; border-radius: 3px; background: var(--surface-2); margin-top: 0.25rem; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); }
+    .badge.achieved { background: var(--success); color: var(--bg); }
+`]
 })
 export class PlanningComponent implements OnInit {
   private api = inject(FinanceApiService);

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | review |
+| Status | implemented |
 | Author | main + SubQ Savant |
 | Date | 2026-12-19 |
 | Related | `docs/product/CAPABILITIES.md`, specs 001-004, ADR 0001/0005 |
@@ -164,6 +164,6 @@ overview/net-worth/accounts data, Accounts, Import (with `importId`),
 Transactions, Settings, auth pages on the kit, Analytics removed, i18n audit
 (no missing keys), unit specs for i18n/money/sidebar/guard, E2E updated.
 
-Remaining polish: Budgets, Bills, Planning and Members still carry their own
-small style blocks instead of the global kit classes - templates are
-consistent but not fully tokenized.
+Budgets, Bills, Planning and Members are tokenized as well: they use the
+global kit classes and keep only page-specific layout rules (progress bars,
+state colors, form rows).

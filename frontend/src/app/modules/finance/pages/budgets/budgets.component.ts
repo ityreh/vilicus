@@ -15,7 +15,7 @@ import { BudgetStatus, Category } from '@shared/models';
       <header>
         <h1>{{ 'budgets.title' | t }}</h1>
         <label>{{ 'budgets.month' | t }}
-          <input type="month" [value]="month()" (change)="onMonthChange($any($event).target.value)">
+          <input class="input" type="month" [value]="month()" (change)="onMonthChange($any($event).target.value)">
         </label>
       </header>
 
@@ -23,21 +23,21 @@ import { BudgetStatus, Category } from '@shared/models';
 
       @if (isAdmin()) {
         <div class="new-budget">
-          <select [(ngModel)]="newCategoryId">
+          <select class="input" [(ngModel)]="newCategoryId">
             <option [ngValue]="null" disabled>{{ 'budgets.category' | t }}</option>
             @for (category of categories(); track category.id) {
               <option [ngValue]="category.id">{{ category.name }}</option>
             }
           </select>
-          <input type="number" min="1" step="0.01" [(ngModel)]="newLimit" placeholder="0.00">
-          <button (click)="create()">{{ 'budgets.save' | t }}</button>
+          <input class="input" type="number" min="1" step="0.01" [(ngModel)]="newLimit" placeholder="0.00">
+          <button class="btn" (click)="create()">{{ 'budgets.save' | t }}</button>
         </div>
       }
 
       @if (budgets().length === 0) {
         <p class="hint">{{ 'budgets.empty' | t }}</p>
       } @else {
-        <table>
+        <table class="table">
           <thead>
             <tr>
               <th>{{ 'budgets.category' | t }}</th>
@@ -53,7 +53,7 @@ import { BudgetStatus, Category } from '@shared/models';
                 <td>{{ budget.categoryName }}</td>
                 <td>
                   @if (isAdmin()) {
-                    <input type="number" min="1" step="0.01" [(ngModel)]="limits[budget.categoryId]">
+                    <input class="input" type="number" min="1" step="0.01" [(ngModel)]="limits[budget.categoryId]">
                   } @else {
                     {{ budget.limitAmount | number: '1.2-2' }}
                   }
@@ -65,8 +65,8 @@ import { BudgetStatus, Category } from '@shared/models';
                 </td>
                 <td>
                   @if (isAdmin()) {
-                    <button (click)="save(budget.categoryId)">{{ 'budgets.save' | t }}</button>
-                    <button class="ghost" (click)="remove(budget.categoryId)">{{ 'budgets.delete' | t }}</button>
+                    <button class="btn" (click)="save(budget.categoryId)">{{ 'budgets.save' | t }}</button>
+                    <button class="btn btn-danger" (click)="remove(budget.categoryId)">{{ 'budgets.delete' | t }}</button>
                   }
                 </td>
               </tr>
@@ -77,23 +77,11 @@ import { BudgetStatus, Category } from '@shared/models';
     </section>
   `,
   styles: [`
-    .page { padding: 1.5rem; color: #cdd6f4; display: flex; flex-direction: column; gap: 1rem; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    h1 { margin: 0; color: #9184d9; font-size: 1.3rem; }
-    input, select { padding: 0.45rem; border-radius: 6px; border: 1px solid #3b3f55; background: #161826; color: inherit; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #2a2e40; vertical-align: middle; }
-    th { opacity: 0.7; font-weight: 500; }
-    button { padding: 0.35rem 0.7rem; border: 0; border-radius: 6px; background: #9184d9; color: #161826; font-weight: 600; cursor: pointer; margin-right: 0.25rem; }
-    button.ghost { background: transparent; color: #f38ba8; border: 1px solid #f38ba8; }
-    .bar { height: 5px; border-radius: 3px; background: #2a2e40; margin-top: 0.25rem; overflow: hidden; }
-    .fill { height: 100%; background: #9184d9; }
-    td.over { color: #f38ba8; }
-    td.over .fill { background: #f38ba8; }
-    .new-budget { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .hint { opacity: 0.7; }
-    .error { color: #f38ba8; }
-  `]
+    .bar { height: 5px; border-radius: 3px; background: var(--surface-2); margin-top: 0.25rem; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); }
+    td.over { color: var(--danger); }
+    td.over .fill { background: var(--danger); }
+`]
 })
 export class BudgetsComponent implements OnInit {
   private api = inject(FinanceApiService);
